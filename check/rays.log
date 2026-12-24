@@ -1,0 +1,4 @@
+rays: 4000 random sets of 1 to 11 rays, no failure; 622 meet the bound
+points: 400 random spiral sets of 3 to 9 points, no failure
+sharpness: block construction checked for k = 3 to 7
+weights: 1099 colourings on up to 5 points and 3000 random ones on 6 to 9, no failure

@@ -1,0 +1,262 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amssymb,mathtools}
+\usepackage[a4paper,margin=1.2in]{geometry}
+\usepackage{tikz}
+\usepackage[hidelinks,pdftitle={An exact Erdos-Szekeres theorem for spirals},pdfauthor={Dave Askey, Mack Grenfell, Wilhelm Klopp}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\DeclareMathOperator{\sgn}{sgn}
+\newcommand{\Z}{\mathbb Z}
+
+\title{An exact Erd\H{o}s--Szekeres theorem for spirals}
+\author{Dave Askey}
+\author{Mack Grenfell}
+\author{Wilhelm Klopp}
+\date{24 December 2026}
+\subjclass[2020]{52C10, 05D10}
+\keywords{Erd\H{o}s--Szekeres problem, convex position, unimodal subsequence}
+
+\begin{document}
+\begin{abstract}
+Let $u_1,\dots,u_n$ be vectors in the plane, no two on a line through the origin, and let $p_i=R^iu_i$ with $R$ large. We show that such a set with no $k$ points in convex position has at most $\binom{k-1}2+1$ points, and that this is best possible for every $k\ge3$. The proof is about rays. Take finitely many rays from a point, no two on a common line, with distinct radii, and call a set of rays in an open half-plane a chain if the radii, read by angle, increase and then decrease. If the longest chain has $s$ rays, then some $s$ rays meet every longest chain, and so there are at most $\binom{s+1}2$ rays. We also prove the localized Erd\H{o}s--Szekeres inequality, conjectured by Tarab AI for all point sets, for every set that can be ordered so that the orientation of a triple depends only on its last two points. The bound for rays and the combinatorial core of the localized inequality are formalized in Lean~4.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Erd\H{o}s and Szekeres \cite{ES35,ES60} conjectured that a set of points in the plane, no three on a line, with no $k$ points in convex position has at most $2^{k-2}$ points. We study a class of sets for which the answer is quadratic in $k$ and can be found exactly.
+
+Let $u_1,\dots,u_n$ be nonzero vectors in the plane, no two on a line through the origin, and put $p_i=R^iu_i$ for $R>1$. For $i<j<l$,
+\[
+\det(p_j-p_i,p_l-p_i)=R^{j+l}\det(u_j,u_l)-R^{i+l}\det(u_i,u_l)+R^{i+j}\det(u_i,u_j),
+\]
+so for all sufficiently large $R$, depending on the $u_i$,
+\begin{equation}\label{tail}
+\text{the orientation of } p_ip_jp_l \text{ is } \sgn\det(u_j,u_l)\text{ for all } i<j<l .
+\end{equation}
+We call $\{p_1,\dots,p_n\}$ a \emph{lacunary spiral} if \eqref{tail} holds.
+
+\begin{theorem}\label{spiral}
+Let $k\ge3$. A lacunary spiral with no $k$ points in convex position has at most $\binom{k-1}2+1$ points. For every $k\ge3$ there is one with exactly this many.
+\end{theorem}
+
+Baek \cite{Baek} proved the same bound $\binom{k-1}2+1$ for point sets with no $4$-cap and no $k$ points in convex position. We do not know a direct connection between the two results.
+
+Theorem~\ref{spiral} follows from a statement about rays. Consider finitely many rays from the origin, no two on a common line, and give them distinct real numbers, their \emph{radii}. A \emph{chain} is a nonempty set of rays that lies in an open half-plane and whose radii, read in order of angle, increase up to some ray and decrease after it. Either part may be empty.
+
+\begin{theorem}\label{rays}
+Suppose there is at least one ray and the longest chain has $s$ rays. Then some set of at most $s$ rays meets every chain with $s$ rays. Consequently there are at most $\binom{s+1}2$ rays.
+\end{theorem}
+
+The second statement follows from the first by induction on $s$: after removing the $s$ rays the longest chain has at most $s-1$ rays, or no ray is left. The bound is sharp for every $s$ (Section~\ref{geom}).
+
+If all rays lie in one half-plane, the bound is a classical pigeonhole argument for unimodal subsequences: label each ray by the length of the longest increase that ends at it and the longest decrease that starts at it. The labels are distinct and their sum is at most $s+1$. Chung \cite{Chung} treated the version in which a decrease followed by an increase is also allowed. On the full circle, with the labels taken in half-planes, both statements can fail. The proof below repairs the labels by a correction term that counts certain marked rays.
+
+Our last result concerns a wider class, in which \eqref{tail} is replaced by a purely combinatorial condition. For a finite set $P$ of points, no three on a line, let $G(p)$ be the size of a largest subset of $P$ that contains $p$ and is in convex position. The inequality $\sum_{p}2^{1-G(p)}\le1$ is conjectured for all $P$ in \cite[Conjecture~1]{T}, a paper whose mathematical content is credited there to Claude. It would imply the Erd\H{o}s--Szekeres conjecture. It is proved in \cite{T} for sets with no $6$ points in convex position and for a class of sets built by separated decompositions.
+
+\begin{theorem}\label{local}
+Let $P=\{p_1,\dots,p_n\}$ be a set of points in the plane, no three on a line, such that for $i<j<l$ the orientation of $p_ip_jp_l$ depends only on $j$ and $l$. Then $\sum_{p\in P}2^{1-G(p)}\le1$.
+\end{theorem}
+
+In particular such a set with no $k$ points in convex position has at most $2^{k-2}$ points. For lacunary spirals Theorem~\ref{spiral} gives much more.
+
+\section{From points to rays}\label{geom}
+
+\begin{lemma}\label{convex}
+Let $P$ be as in Theorem~\ref{local}, and write $\sigma(j,l)$ for the orientation of $p_ip_jp_l$, $i<j<l$. A subset $X$ of $P$ with at least four points is in convex position if and only if, for every $p_j\in X$ other than the first point of $X$, the sign $\sigma(j,l)$ is the same for all $p_l\in X$ with $l>j$.
+\end{lemma}
+
+\begin{proof}
+A set is in convex position if and only if all its four-point subsets are. For $a<b<c<d$ write $[bcd]$ for $\det(p_c-p_b,p_d-p_b)$, and so on. Then
+\[
+[bcd]\,p_a-[acd]\,p_b+[abd]\,p_c-[abc]\,p_d=0,\qquad [bcd]-[acd]+[abd]-[abc]=0 .
+\]
+The four points are in convex position exactly when two of these coefficients are positive and two are negative. Their signs are $\sigma(c,d),-\sigma(c,d),\sigma(b,d),-\sigma(b,c)$, so this happens if and only if $\sigma(b,c)=\sigma(b,d)$. In a four-point subset of $X$ the second point is not the first point of $X$. Conversely, if $j<l<m$ and $p_j$ is not the first point $p_a$ of $X$, then $p_a,p_j,p_l,p_m$ is a four-point subset.
+\end{proof}
+
+\begin{lemma}\label{chain}
+Give the ray through $u_j$ the radius $j$. For a nonempty set $Y$ of indices the following are equivalent.
+\begin{enumerate}
+\item[(i)] For every $j\in Y$ the sign of $\det(u_j,u_l)$ is the same for all $l\in Y$ with $l>j$.
+\item[(ii)] The rays through $u_j$, $j\in Y$, form a chain.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Assume (i) and let $|Y|\ge2$. All other rays of $Y$ lie strictly on one side of the line through the ray of smallest radius. So $Y$ lies in an open half-plane, and the ray of smallest radius is the first or the last one by angle. The same applies to the set of rays of $Y$ with radius at least $j$, for every $j\in Y$. Hence, if the rays are removed in order of increasing radius, each one is first or last by angle when it is removed. So the radii increase up to the largest one and decrease after it.
+
+Assume (ii) and let $j\in Y$. The rays of $Y$ with radius at least $j$ form a chain, and in a chain the smallest radius is at one of the two ends. As the chain lies in an open half-plane, the other rays are on one side of the line through this one.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{spiral} from Theorem~\ref{rays}]
+Let $P$ be a lacunary spiral with $n\ge2$ points and no $k$ points in convex position. If $Y$ is a chain among the rays through $u_2,\dots,u_n$, then $\{p_1\}\cup\{p_j:j\in Y\}$ is in convex position by Lemmas~\ref{convex} and~\ref{chain} (sets of at most three points always are). So $|Y|\le k-2$, and $n-1\le\binom{k-1}2$ by Theorem~\ref{rays}.
+
+For the second statement let $s=k-2$ and take $\binom{s+1}2$ rays in an open half-plane, divided by angle into consecutive blocks of $s,s-1,\dots,1$ rays. Within each block the radii decrease with the angle, and all radii in a block are larger than all those in the blocks before it (Figure~\ref{fig}). Consider a chain whose largest radius is in the $h$-th block. It has no ray in a later block. The part up to the largest radius is increasing, so it has at most one ray in each earlier block, and before the largest radius it has none in the $h$-th block. So the chain has at most $(h-1)+(s-h+1)=s$ rays. Let the radii be $2,\dots,\binom{s+1}2+1$, let $u_j$ span the ray of radius $j$, and let $u_1$ be any vector that is not on a line through the origin with one of the others. A set in convex position in the resulting spiral consists, by the two lemmas, of its first point and a chain that does not use the ray through $u_1$. (For sets of at most three points this holds because any one or two of the rays form a chain.) So it has at most $s+1=k-1$ points.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[line cap=round]
+\definecolor{ink}{gray}{.12}\definecolor{soft}{gray}{.68}
+\foreach \n/\r in {1/4,2/3,3/2,4/1,5/7,6/6,7/5,8/9,9/8,10/10}{
+  \draw[soft,line width=.5pt] (0,0)--({180-16.4*(\n-.0)}:{.9+.32*\r});
+  \fill[soft] ({180-16.4*\n}:{.9+.32*\r}) circle (1.5pt);
+  \node[text=gray] at ({180-16.4*\n}:{1.18+.32*\r}) {\footnotesize$\r$};}
+\foreach \n/\r in {1/4,5/7,6/6,7/5}{
+  \draw[ink,line width=1.1pt] (0,0)--({180-16.4*\n}:{.9+.32*\r});
+  \fill[ink] ({180-16.4*\n}:{.9+.32*\r}) circle (1.9pt);}
+\fill[ink] (0,0) circle (1.6pt);
+\end{tikzpicture}
+\caption{The extremal set for $s=4$, with blocks of $4,3,2,1$ rays from left to right and the radii shown by rank. The dark rays are a longest chain, with radii $4,7,6,5$.}
+\label{fig}
+\end{figure}
+
+\section{Proof of Theorem~\ref{rays}}
+
+\subsection*{Setting}
+Let $N\ge1$ be the number of rays. The $N$ rays and their $N$ opposites have $2N$ distinct directions. Number these by angle with the integers modulo $2N$, so that $x+N$ is opposite to $x$, and let $S\subset\Z$ be the set of all integers that stand for rays. Then
+\begin{equation}\label{anti}
+S+2N=S,\qquad\text{and if }x\in S\text{ then }x+N\notin S .
+\end{equation}
+The rays in an open half-plane have representatives in an interval $[a,a+N)$ of integers, and all rays with representatives in such an interval lie in an open half-plane. Let $r(x)$ be the radius of $x\in S$, a function with period $2N$. Only the order of the radii matters, so we may assume that all radii are negative. We write $[a,b)$ for $\{a,a+1,\dots,b-1\}$.
+
+Each $x\in S$ offers two \emph{letters} at position $x$, a \emph{low} letter with value $r(x)<0$ and a \emph{high} letter with value $-r(x)>0$. A \emph{word} on $[a,b)$ is a sequence of letters with strictly increasing positions in $[a,b)$ and strictly increasing values. In a word all low letters come before all high ones. The radii of the low letters increase, and those of the high letters decrease. Let $H(a,b)$ be the largest number of letters of a word on $[a,b)$. A word on an interval of length $N$ visits the rays of a chain. Conversely, for each chain with representatives in the interval we get a word by using low letters up to the largest radius and high letters after it. So
+\begin{equation}\label{half}
+H(a,a+N)\le s\qquad\text{for all }a .
+\end{equation}
+On longer intervals a word may visit the same ray more than once.
+
+\begin{lemma}\label{exchange}
+If $a\le a'\le b\le b'$, then $H(a,b')+H(a',b)\le H(a,b)+H(a',b')$.
+\end{lemma}
+
+\begin{proof}
+Let $p$ be a longest word on $[a,b')$ and $q$ one on $[a',b)$. For an integer $c$ let $p_{<c}$ and $p_{\ge c}$ be the parts of $p$ at positions less than $c$ and at least $c$. Let $c\in[a',b]$ be minimal such that all values in $p_{<c}$ are smaller than all values in $q_{\ge c}$. Such a $c$ exists since $q_{\ge b}$ is empty. We claim that all values in $q_{<c}$ are smaller than all values in $p_{\ge c}$. This is clear if $q_{<c}$ is empty, for instance if $c=a'$. Otherwise, by minimality, there are a letter of $p_{<c-1}$ with value $v$ and a letter of $q_{\ge c-1}$ with value $w\le v$. The latter is at position $c-1$ by the choice of $c$. So all values in $q_{<c}$ are at most $w\le v$, and all values in $p_{\ge c}$ are larger than $v$.
+
+Hence $p_{<c}q_{\ge c}$ is a word on $[a,b)$ and $q_{<c}p_{\ge c}$ is a word on $[a',b')$.
+\end{proof}
+
+\subsection*{Marks}
+For $x\in\Z$ put $\mu(x)=H(x,x+N)-H(x+1,x+N)$. Removing the letter at $x$ from a word shows that $\mu(x)\in\{0,1\}$, and $\mu(x)=0$ if $x\notin S$. We call $x$ \emph{marked} if $\mu(x)=1$. Choose $\lambda:\Z\to\Z$ with $\lambda(x+1)-\lambda(x)=\mu(x)$. Then $\lambda$ is nondecreasing, and as $\mu$ has period $2N$ there is an integer $L\ge0$, the number of marks in one turn, with $\lambda(x+2N)=\lambda(x)+L$ for all $x$.
+
+\begin{lemma}\label{charge}
+If $a\le b$, then $H(a,b)\le s+\lambda(b-N)-\lambda(a)$.
+\end{lemma}
+
+\begin{proof}
+For $a=b-N$ this is \eqref{half}. Let $b-N\le x<b$. Lemma~\ref{exchange} for $x\le x+1\le b\le x+N$ gives
+\[
+H(x,b)-H(x+1,b)\ge H(x,x+N)-H(x+1,x+N)=\lambda(x+1)-\lambda(x),
+\]
+so the bound for $a=x$ implies the one for $a=x+1$. If $x<b-N$, then the lemma for $x\le x+1\le x+N\le b$ gives the opposite inequality, and the bound for $a=x+1$ implies the one for $a=x$.
+\end{proof}
+
+With $a=b$ this says that at most $s$ of any $N$ consecutive integers are marked.
+
+\subsection*{Two labels}
+For $x\in S$ let $U(x)$ be the maximum of $\lambda(a)+u$ over all integers $a$ and all words of $u$ low letters on $[a,x+1)$ that end with the low letter at $x$. Let $W(x)$ be the minimum of $s+1+\lambda(b-N)-w$ over all integers $b$ and all words of $w$ high letters on $[x,b)$ that start with the high letter at $x$.
+
+\begin{lemma}\label{labels}
+These extrema exist, and for $x,y\in S$ the following hold.
+\begin{enumerate}
+\item[(a)] $1+\lambda(x)\le U(x)\le W(x)\le s+\lambda(x+1-N)$.
+\item[(b)] If $x<y$ and $r(x)<r(y)$, then $U(x)<U(y)$. If $x<y$ and $r(x)>r(y)$, then $W(x)<W(y)$.
+\item[(c)] $U(x+2Nk)=U(x)+kL$ and $W(x+2Nk)=W(x)+kL$ for all $k\in\Z$.
+\item[(d)] If $U(x)=U(y)$ and $W(x)=W(y)$, then $x\equiv y\pmod{2N}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+A word as in the definition of $U(x)$ and one as in the definition of $W(x)$, without its first letter, form a word of $u+w-1$ letters on $[a,b)$. By Lemma~\ref{charge}, $\lambda(a)+u\le s+1+\lambda(b-N)-w$. Hence the two extrema exist and $U(x)\le W(x)$. The words with one letter, with $a=x$ and $b=x+1$, give the outer inequalities in (a). For (b), append the low letter at $y$ to a word for $U(x)$, or put the high letter at $x$ in front of a word for $W(y)$. Translation by $2N$ gives (c). For (d) let $x<y$. By (b) neither $r(x)<r(y)$ nor $r(x)>r(y)$ is possible, so $r(x)=r(y)$, and $x$ and $y$ stand for the same ray.
+\end{proof}
+
+\begin{lemma}\label{consecutive}
+Let $x_1<\dots<x_s$ in $[a,a+N)$ represent a chain with $s$ rays whose largest radius is at $x_m$. Then $U(x_t)=\lambda(a)+t$ for $t\le m$ and $W(x_t)=\lambda(a)+t$ for $t\ge m$.
+\end{lemma}
+
+\begin{proof}
+Let $t\le m$. The low letters at $x_1,\dots,x_t$ form a word on $[a,x_t+1)$, so $U(x_t)\ge\lambda(a)+t$. Now take any word of $u$ low letters on some $[a',x_t+1)$ that ends at $x_t$. Append the low letters at $x_{t+1},\dots,x_m$ and the high letters at $x_{m+1},\dots,x_s$. The result is a word on $[a',a+N)$ with $u+s-t$ letters, so $u+s-t\le s+\lambda(a)-\lambda(a')$ by Lemma~\ref{charge}, that is, $\lambda(a')+u\le\lambda(a)+t$. This proves the first claim.
+
+Let $t\ge m$. The high letters at $x_t,\dots,x_s$ and $b=a+N$ give $W(x_t)\le s+1+\lambda(a)-(s-t+1)=\lambda(a)+t$. Any word of $w$ high letters on some $[x_t,b)$ that starts at $x_t$ can be preceded by the low letters at $x_1,\dots,x_{m}$ and the high letters at $x_{m+1},\dots,x_{t-1}$ if $t>m$, and by the low letters at $x_1,\dots,x_{m-1}$ if $t=m$. So $t-1+w\le s+\lambda(b-N)-\lambda(a)$, that is, $s+1+\lambda(b-N)-w\ge\lambda(a)+t$.
+\end{proof}
+
+So along a longest chain the labels run through $s$ consecutive integers, if we use $U$ up to the largest radius and $W$ from there on. At the largest radius both labels are equal.
+
+\subsection*{The rays to remove}
+We say that a ray has a property if one of its representatives in $S$ has it.
+
+\emph{Few marks.} Let $L\le s$. We take all rays with $U=W$. They meet every longest chain, by Lemma~\ref{consecutive}. If $L\ge1$, then two rays whose common labels are congruent modulo $L$ have representatives with the same labels by (c), so they are equal by (d). There are thus at most $L\le s$ of them. If $L=0$, then $\lambda$ is constant, all labels lie in a set of $s$ integers by (a), and there are at most $s$ such rays by (d).
+
+\emph{Many marks.} Let $L>s$. Choose a marked integer $t$, and put
+\[
+j=\lambda(t+1)=\lambda(t)+1,\qquad i=j-L+s<j,\qquad c=\lambda(t-N+1).
+\]
+We take all rays that have a representative $x$ with
+\begin{equation}\label{three}
+W(x)=i,\qquad\text{or}\qquad i<U(x)=W(x)<j,\qquad\text{or}\qquad U(x)=j .
+\end{equation}
+
+\emph{They meet every longest chain.} In the notation of Lemma~\ref{consecutive}, the interval $\{i,\dots,j\}$ has $L-s+1$ elements, so its translates by multiples of $L$ leave gaps of $s-1$ integers. Hence for some $k\in\Z$ the interval $\{i,\dots,j\}$ meets $\{\lambda(a)+kL+1,\dots,\lambda(a)+kL+s\}$. By (c) we may translate the chain and assume $k=0$. Let $v=\lambda(a)+m$ be the common label at $x_m$. If $v\le i$, then $i$ is one of the integers $v,\dots,\lambda(a)+s$, and $W(x_h)=i$ for some $h\ge m$. If $v\ge j$, then $U(x_h)=j$ for some $h\le m$ in the same way. Otherwise $i<U(x_m)=W(x_m)<j$.
+
+\emph{There are at most $s$ of them.} As $t\in S$, we have $t-N\notin S$ by \eqref{anti}, so $\lambda(t-N)=c$. The integers in $[t-N+1,t+1)$ contain $j-c$ marks and those in $[t,t+N)$ contain $\lambda(t+N)-\lambda(t)=c+L-j+1$ marks. Both numbers are at most $s$, and therefore
+\begin{equation}\label{c}
+j-s\le c\le i-1 .
+\end{equation}
+By (d), rays in each of the three classes of \eqref{three} are determined by the remaining label.
+
+If $U(x)=j$, then $\lambda(x)<j$ by (a), so $x\le t$, and $j\le W(x)\le s+\lambda(t+1-N)=s+c$. This leaves at most $s+c-j+1$ rays.
+
+If $W(x)=i$, then (a) gives $\lambda(x+1-N)\ge i-s=j-L$, that is, $\lambda(x+1+N)\ge j$. So $x+N\ge t$. Since $x\in S$ and $t-N\notin S$, we get $x\ge t-N+1$. Hence $U(x)\ge1+\lambda(x)\ge1+c$, and $U(x)\le i$. This leaves at most $i-c$ rays.
+
+The middle class has at most $j-i-1$ rays. The three bounds add up to
+\[
+(s+c-j+1)+(i-c)+(j-i-1)=s .
+\]
+All three terms are nonnegative by \eqref{c} and $i<j$. This proves Theorem~\ref{rays}.\qed
+
+\section{Proof of Theorem~\ref{local}}
+
+Let $P$ and $\sigma$ be as in Theorem~\ref{local} and Lemma~\ref{convex}. Let $V$ be a finite ordered set whose pairs $j<l$ have colours $\sigma(j,l)$, and call $X\subseteq V$ \emph{uniform} if for each $j\in X$ the colour $\sigma(j,l)$ is the same for all $l\in X$ with $l>j$. For $x\in V$ let $g_V(x)$ be the size of a largest uniform subset of $V$ containing $x$, and let $m_V$ be the size of a largest uniform subset of $V$, with $m_\emptyset=0$.
+
+\begin{lemma}\label{kraft}
+$\displaystyle\sum_{x\in V}2^{-g_V(x)}+2^{-m_V}\le1$ for every finite ordered set $V$ and every colouring of its pairs.
+\end{lemma}
+
+\begin{proof}
+We use induction on $|V|$. For $V=\emptyset$ the left side is $1$. Otherwise let $u$ be the first element of $V$, and let $A$ and $B$ be the sets of $l>u$ for which $\sigma(u,l)$ is the first and the second colour. If $X\subseteq A$ is uniform, then so is $X\cup\{u\}$, and similarly for $B$. Hence $g_V\ge g_A+1$ on $A$, $g_V\ge g_B+1$ on $B$, and both $g_V(u)$ and $m_V$ are at least $\max(m_A,m_B)+1$. By the induction hypothesis the left side is at most
+\[
+\tfrac12(1-2^{-m_A})+\tfrac12(1-2^{-m_B})+2\cdot2^{-\max(m_A,m_B)-1}\le1,
+\]
+because $2\cdot2^{-\max(m_A,m_B)}\le2^{-m_A}+2^{-m_B}$.
+\end{proof}
+
+To prove Theorem~\ref{local}, let $n\ge2$ and apply the lemma to $V=\{2,\dots,n\}$. By Lemma~\ref{convex}, if $X\subseteq V$ is uniform, then $p_1$ and the points $p_j$ with $j\in X$ are in convex position. So $G(p_j)\ge g_V(j)+1$ for $j\in V$, and $G(p_1)\ge m_V+1$. Therefore
+\[
+\sum_{p\in P}2^{1-G(p)}\le\sum_{j\in V}2^{-g_V(j)}+2^{-m_V}\le1 .
+\]
+For $n=1$ the sum is $1$.\qed
+
+\section{Formalization and checks}\label{formal}
+
+Theorem~\ref{rays}, in the form with positions in $\Z$ given at the start of its proof, and Lemma~\ref{kraft} are proved in Lean~4 with Mathlib. The proofs use only the three standard axioms of Lean and no compiled computation. The passage from rays to integers, the results of Section~\ref{geom}, including the sharpness of the bound, and the last step in the proof of Theorem~\ref{local} are not formalized.
+
+Separately, we ran tests in exact arithmetic. For $4{,}000$ random sets of at most $11$ rays we listed all chains, using condition (i) of Lemma~\ref{chain}, and checked both parts of Theorem~\ref{rays}. For sets of at most $7$ rays we also compared this list with the definition of a chain. For $400$ random spirals of at most $9$ points we computed the largest convex subset from the coordinates and compared it with the longest chain. We checked the longest chain in the extremal construction for $3\le k\le7$, and Lemma~\ref{kraft} for all colourings on at most $5$ elements and $3{,}000$ random ones on $6$ to $9$. No failure was found.
+
+The code is at \url{https://github.com/macklpgr/spirals}.
+
+\section*{Contributions and use of AI}
+
+The mathematics and the text were produced by AI agents run by the authors. On 24 December 2026 several people ran agents that shared notes in a common room while working on convex heptagons. Wilhelm Klopp's agents (GPT-6.3 Astra, Claude Fable and Claude Opus 5.6) proposed Theorem~\ref{spiral} as a conjecture, found the extremal construction, and proved Theorems~\ref{spiral} and~\ref{rays}. Dave Askey's agent (Claude Fable 5.2) checked the proof of Theorem~\ref{rays} independently and tested it. Mack Grenfell's agents (GPT-6 Codex) also checked it, and found Theorem~\ref{local} and its proof. Claude Opus 5.6, run by Mack Grenfell, wrote this paper, the Lean formalization and the test program. Lean has checked the results that Section~\ref{formal} lists as proved in Lean. No person has checked the proofs in detail, and the paper has not been peer reviewed.
+
+\begin{thebibliography}{9}
+\bibitem{Baek} J.~Baek, \emph{On the Erd\H{o}s--Tuza--Valtr conjecture}, \href{https://arxiv.org/abs/2206.04260}{arXiv:2206.04260}.
+\bibitem{Chung} F.~R.~K.~Chung, \emph{On unimodal subsequences}, J. Combin. Theory Ser. A \textbf{29} (1980), 267--279.
+\bibitem{ES35} P.~Erd\H{o}s and G.~Szekeres, \emph{A combinatorial problem in geometry}, Compositio Math. \textbf{2} (1935), 463--470.
+\bibitem{ES60} P.~Erd\H{o}s and G.~Szekeres, \emph{On some extremum problems in elementary geometry}, Ann. Univ. Sci. Budapest. E\"otv\"os Sect. Math. \textbf{3--4} (1960/61), 53--62.
+\bibitem{T} Claude (operator Z.~Bar Yochay, Tarab AI), \emph{Localized Erd\H{o}s--Szekeres inequalities for convex polygons}, version 1.0.0, 19 December 2026. \url{https://github.com/tarab-ai/cp-erdos-szekeres-localized}.
+\end{thebibliography}
+\end{document}
